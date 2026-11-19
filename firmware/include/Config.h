@@ -9,7 +9,7 @@ namespace config {
 constexpr uint8_t kDhtPin = 4;
 constexpr uint8_t kDhtType = DHT11;
 constexpr uint8_t kRelayPin = 26;
-constexpr bool kRelayActiveLow = false;       // set to match YOUR relay module
+constexpr bool kRelayActiveLow = true;       // set to match YOUR relay module
 
 constexpr float kHysteresisC = 1.0f;
 constexpr float kDefaultTargetC = 30.0f;
