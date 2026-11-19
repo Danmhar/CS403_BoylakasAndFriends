@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32 Smart Thermostat</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <h1>ESP32 IoT Smart Thermostat</h1>
+    <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Connecting&hellip;</span></div>
+
+    <section class="grid">
+      <div class="card"><div class="label">Temperature</div><div class="value" id="temp">--</div></div>
+      <div class="card"><div class="label">Humidity</div><div class="value" id="hum">--</div></div>
+      <div class="card"><div class="label">Fan</div><div class="value" id="fan">--</div></div>
+      <div class="card"><div class="label">Target</div><div class="value" id="targetCard">--</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="label center">Set target temperature</div>
+      <div class="control">
+        <button class="round" id="btnMinus" aria-label="Lower target">&minus;</button>
+        <span id="targetValue">--</span>
+        <button class="round" id="btnPlus" aria-label="Raise target">+</button>
+      </div>
+      <p class="hint center">Changing the target asks for the dashboard PIN. The ESP32 applies it within about 15 seconds.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Temperature history</h2>
+      <canvas id="chart"></canvas>
+      <p class="hint legend"><span class="blue">&#9632; Temperature</span> <span class="amber">&#9632; Target</span></p>
+    </section>
+
+    <section class="panel">
+      <h2>Event history <a class="hint" href="/api/events.csv">Download CSV</a></h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Time</th><th>Event</th><th>Temp</th><th>Humidity</th><th>Target</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
