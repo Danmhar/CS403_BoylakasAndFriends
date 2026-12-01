@@ -38,6 +38,10 @@ size_t buildEventJson(char* out, size_t capacity, const char* deviceId,
   return lengthOrZero(n, capacity);
 }
 
+size_t buildTopic(char* out, size_t capacity, const char* prefix, const char* deviceId, const char* leaf) {
+  return lengthOrZero(snprintf(out, capacity, "%s/%s/%s", prefix, deviceId, leaf), capacity);
+}
+
 bool parseTarget(const char* json, float& targetC) {
   static const char kKey[] = "\"target\":";
   const char* found = strstr(json, kKey);
