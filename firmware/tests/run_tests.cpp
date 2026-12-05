@@ -92,9 +92,16 @@ static void testPayload() {
   buildEventJson(buf, sizeof(buf), "esp32-01", e, 700);
   CHECK(strstr(buf, "\"ageSec\":0}") != nullptr);
 
+  char topic[64];
+  CHECK(buildTopic(topic, sizeof(topic), "thermostat", "esp32-01", "reading") > 0);
+  CHECK(strcmp(topic, "thermostat/esp32-01/reading") == 0);
+  char tinyTopic[8];
+  CHECK(buildTopic(tinyTopic, sizeof(tinyTopic), "thermostat", "esp32-01", "reading") == 0);
+
   float target = 0;
   CHECK(parseTarget("{\"ok\":true,\"target\":31.5}", target) && target == 31.5f);
   CHECK(parseTarget("{\"ok\":true,\"target\": 28}", target) && target == 28.0f);
+  CHECK(parseTarget("{\"target\":31}", target) && target == 31.0f);          // the message the backend publishes
   CHECK(!parseTarget("{\"ok\":true}", target));
   CHECK(!parseTarget("{\"target\":99}", target));
   CHECK(!parseTarget("{\"target\":\"abc\"}", target));
