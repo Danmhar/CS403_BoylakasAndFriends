@@ -1,6 +1,6 @@
 {
   "name": "esp32-thermostat-backend",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Backend (REST API + MongoDB + dashboard) for the ESP32 IoT smart thermostat",
   "main": "src/server.js",
   "scripts": {
@@ -8,11 +8,14 @@
     "dev": "node --watch src/server.js",
     "test": "node --test"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
-    "mongoose": "^8.9.5"
+    "mongoose": "^8.9.5",
+    "mqtt": "^5.10.1"
   }
 }
