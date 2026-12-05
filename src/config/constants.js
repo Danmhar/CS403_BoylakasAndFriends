@@ -11,5 +11,6 @@ module.exports = Object.freeze({
   EVENT_RETENTION_DAYS: 180,
   MAX_BODY_SIZE: '10kb',
   MAX_EVENT_AGE_SEC: 24 * 60 * 60,
+  MQTT_TOPIC_PREFIX: 'thermostat',
   EVENT_TYPES: Object.freeze(['FAN_ON', 'FAN_OFF', 'TARGET_REACHED', 'TARGET_SET', 'BOOT'])
 });
