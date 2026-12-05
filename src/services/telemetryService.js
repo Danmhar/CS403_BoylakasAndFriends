@@ -3,6 +3,7 @@
 const deviceService = require('./deviceService');
 const readingService = require('./readingService');
 const eventService = require('./eventService');
+const bus = require('../utils/bus');
 const { DEFAULT_TARGET_C } = require('../config/constants');
 
 /*
@@ -39,11 +40,11 @@ async function getStatus(deviceId) {
     fan: reading ? reading.fan : false,
     target: device ? device.target : DEFAULT_TARGET_C,
     lastSeen,
-    online: deviceService.isOnline(lastSeen)
+    online: deviceService.isOnline(device)
   };
 }
 
-/** The user changed the target on the dashboard. The ESP32 picks it up on its next reading. */
+/** The user changed the target on the dashboard. Listeners (MQTT) deliver it to the ESP32 at once. */
 async function changeTarget(deviceId, target) {
   await deviceService.setTarget(deviceId, target);
   const last = await readingService.latest(deviceId);
@@ -54,6 +55,7 @@ async function changeTarget(deviceId, target) {
     temp: last ? last.temp : null,
     hum: last ? last.hum : null
   });
+  bus.emit('target-changed', { deviceId, target });
   return { target };
 }
 
