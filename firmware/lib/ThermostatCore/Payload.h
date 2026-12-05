@@ -13,6 +13,9 @@ size_t buildReadingJson(char* out, size_t capacity, const char* deviceId,
 size_t buildEventJson(char* out, size_t capacity, const char* deviceId,
                       const Event& event, uint32_t nowMs);
 
+/** Builds "<prefix>/<deviceId>/<leaf>". Returns the length, or 0 if the buffer was too small. */
+size_t buildTopic(char* out, size_t capacity, const char* prefix, const char* deviceId, const char* leaf);
+
 /** Finds "target":<number> in the backend reply. False if missing or out of range. */
 bool parseTarget(const char* json, float& targetC);
 
