@@ -35,3 +35,6 @@ canvas { width: 100%; height: 220px; display: block; }
 table { width: 100%; border-collapse: collapse; font-size: .85rem; }
 th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 th { color: var(--muted); }
+
+.badge { font-size: .72rem; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; margin-left: 10px; }
+.badge.live { color: var(--green); border-color: var(--green); }
