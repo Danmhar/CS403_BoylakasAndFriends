@@ -5,8 +5,15 @@ An ESP32 reads a DHT11 sensor and switches a fan through a relay. It talks to a 
 ```
 ESP32 (DHT11 + relay) <--MQTT over TLS, QoS 1--> MQTT broker <--subscribe + publish--> Express backend (Render) <--> MongoDB Atlas
                                                                                               ^
-                                                              Web dashboard (browser) --------+  REST (history, CSV, target)
+                                                              Web dashboard (browser) --------+  WebSocket /ws (live push)
+                                                                                                 REST (history, CSV, target)
 ```
+
+| Link | Protocol | Why |
+|---|---|---|
+| ESP32 <-> backend | MQTT | One open connection, tiny messages, instant target delivery, Last Will |
+| Backend -> dashboard | WebSocket | The server pushes each reading and event the moment it arrives, so the browser does not poll |
+| Dashboard -> backend | REST (HTTPS) | One-off requests: first load, history, CSV, PIN-protected target change |
 
 ## How the data moves
 
@@ -29,11 +36,12 @@ src/                      Backend (Node.js)
   app.js                  Builds the Express app
   config/                 Environment variables and constants
   mqtt/                   topics.js (pure), messageHandler.js (logic), index.js (the only file using the MQTT library)
+  realtime/               hub.js (who gets which message), index.js (the only file using the ws library)
   routes/ controllers/    HTTP: URL -> validate -> service -> response
   services/               Use cases and database logic
   models/                 Mongoose schemas (Reading, Event, Device)
   validators/ middleware/ utils/
-public/                   Dashboard (HTML, CSS, JS modules)
+public/                   Dashboard: index.html, css/, js/ (api, realtime, state, chart, view, main)
 test/                     Backend unit tests
 firmware/                 ESP32 (C++, PlatformIO)
   src/                    main.cpp wires: Hardware, WifiManager, MqttLink, TargetStore
@@ -41,6 +49,21 @@ firmware/                 ESP32 (C++, PlatformIO)
   include/                Config.h and Secrets.h.example
   tests/                  ThermostatCore tests that run on a PC
 ```
+
+## WebSocket (live dashboard)
+The dashboard opens `wss://<your-site>/ws`. The channel is **read-only**: the server pushes JSON messages and ignores anything a client sends.
+
+| Message | When | `data` |
+|---|---|---|
+| `{"type":"reading", ...}` | The ESP32 published a reading | `deviceId, temp, hum, fan, target, createdAt` |
+| `{"type":"event", ...}` | An event was recorded (FAN_ON, TARGET_SET, ...) | `deviceId, type, temp, hum, target, createdAt` |
+| `{"type":"status", ...}` | The device went online/offline (Last Will) | `deviceId, online` |
+| `{"type":"target", ...}` | Someone changed the target | `deviceId, target` |
+
+- The server pings every client every 25 s, which keeps idle connections open behind Render's proxy and removes dead ones.
+- If the connection drops (for example the free Render service slept), the dashboard reconnects automatically (1 s, 2 s, 4 s ... up to 30 s) and polls the REST API meanwhile. The badge next to the status shows **Live updates: on / off (polling)**.
+- Changing the target stays a REST call with the PIN, so a WebSocket client cannot control the device.
+- No new environment variables are needed. Render supports WebSockets on its web services.
 
 ## REST API (dashboard)
 
@@ -111,7 +134,7 @@ A free Render service sleeps after about 15 minutes without web traffic. MQTT me
 The thermostat keeps controlling the fan by itself when the Wi-Fi or broker is down; events wait in a small queue.
 
 ## Tests
-- Backend: `npm test` (validators, CSV, MQTT topics and message handling).
+- Backend: `npm test` (validators, CSV, MQTT topics and message handling, WebSocket hub, dashboard state logic).
 - Firmware logic (optional, needs g++ on your PC):
   ```
   cd firmware/tests
