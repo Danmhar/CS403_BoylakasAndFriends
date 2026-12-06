@@ -26,6 +26,12 @@ export function renderStatus(status) {
     : `Device offline${status.lastSeen ? ` (last seen ${new Date(status.lastSeen).toLocaleString()})` : ''}`;
 }
 
+export function renderLive(isLive) {
+  const badge = $('liveBadge');
+  badge.textContent = isLive ? 'Live updates: on' : 'Live updates: off (polling)';
+  badge.className = `badge${isLive ? ' live' : ''}`;
+}
+
 export function renderBackendDown() {
   $('statusDot').className = 'dot';
   $('statusText').textContent = 'Backend unreachable (it may be waking up, try again in a minute)';
