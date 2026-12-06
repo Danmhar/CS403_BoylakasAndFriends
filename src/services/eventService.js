@@ -1,10 +1,13 @@
 'use strict';
 
 const Event = require('../models/Event');
+const bus = require('../utils/bus');
 const { toCsv } = require('../utils/csv');
 
-function record({ deviceId, type, temp = null, hum = null, target = null, createdAt = new Date() }) {
-  return Event.create({ deviceId, type, temp, hum, target, createdAt });
+async function record({ deviceId, type, temp = null, hum = null, target = null, createdAt = new Date() }) {
+  const saved = await Event.create({ deviceId, type, temp, hum, target, createdAt });
+  bus.emit('event-recorded', { deviceId, type, temp, hum, target, createdAt });
+  return saved;
 }
 
 /** Newest events first. */

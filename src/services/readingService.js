@@ -1,9 +1,12 @@
 'use strict';
 
 const Reading = require('../models/Reading');
+const bus = require('../utils/bus');
 
-function record({ deviceId, temp, hum, fan, target }) {
-  return Reading.create({ deviceId, temp, hum, fan, target });
+async function record({ deviceId, temp, hum, fan, target }) {
+  const saved = await Reading.create({ deviceId, temp, hum, fan, target });
+  bus.emit('reading-received', { deviceId, temp, hum, fan, target, createdAt: saved.createdAt || new Date() });
+  return saved;
 }
 
 function latest(deviceId) {

@@ -1,6 +1,7 @@
 'use strict';
 
 const Device = require('../models/Device');
+const bus = require('../utils/bus');
 const { ONLINE_WINDOW_MS, DEFAULT_TARGET_C } = require('../config/constants');
 
 /** Creates the device on first contact and records that it was just seen. */
@@ -21,9 +22,10 @@ function setTarget(deviceId, target) {
 }
 
 /** Called from the MQTT status topic: "online" on connect, "offline" from the broker's Last Will. */
-function setOnline(deviceId, online) {
+async function setOnline(deviceId, online) {
   const changes = online ? { online: true, lastSeen: new Date() } : { online: false };
-  return Device.findOneAndUpdate({ deviceId }, { $set: changes });
+  await Device.findOneAndUpdate({ deviceId }, { $set: changes });
+  bus.emit('device-status', { deviceId, online });
 }
 
 /** Online means: not reported offline, and a message arrived recently. */
